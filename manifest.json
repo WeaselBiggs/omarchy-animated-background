@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "dan.background",
   "name": "Animated Background",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "Forsythe McSquiddington",
   "description": "Animated Background — plays GIF and animated WebP wallpapers (AnimatedImage, frames decoded on the fly), pauses on battery, IPC pause/play, stock transitions kept.",
   "kinds": [

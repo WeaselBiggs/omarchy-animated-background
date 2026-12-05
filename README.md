@@ -81,18 +81,24 @@ bind("SUPER ALT", "B", "exec", "omarchy-shell background togglePlay")
 Each of the three wallpaper surfaces (the base, the outgoing wallpaper and
 the incoming one under the reveal mask) is a small `Frame` component holding
 an `Image` and an `AnimatedImage`. The file extension decides which one is
-visible and loaded; the other has an empty source. `Image` stays asynchronous
-and cached exactly as in the stock plugin, so static themes behave as before.
+visible and loaded; the other has an empty source. `Image` stays asynchronous,
+cached and decoded at screen size exactly as in the stock plugin, so static
+themes behave as before. Video wallpapers (mp4, webm and the like) are left
+to Omarchy's own video layer, as in stock.
 
-Three things differ from the stock transition logic, all forced by
-`AnimatedImage` loading local files synchronously where `Image` is
-asynchronous:
+The plugin tracks the stock background shipped with Omarchy 4.6.0. These
+things differ from the stock transition logic, all forced by `AnimatedImage`
+loading local files synchronously where `Image` is asynchronous:
 
 - The reveal is re-checked when `revealProgress` is reset to 0, because an
   animated incoming surface can already be Ready before that happens.
-- The post-reveal clean-up flags `finishingTransition` before assigning the
-  new base, so a synchronous Ready inside that assignment still clears the
-  old and incoming surfaces (otherwise a second decoder runs forever).
+- Playback is asserted from a function rather than bound. `AnimatedImage`
+  drops its own `playing` to false when a load lands while the surface is
+  still hidden, and a binding whose inputs have not changed never restores
+  it, which left the first clip after a still wallpaper on frame 0.
+- Animated files skip the stock native-size probe, the decode-ahead
+  `prepare` call and the lock screen's shared still cache, none of which
+  apply to a clip decoded frame by frame.
 - Readiness checks inside status handlers read the live `Image` or
   `AnimatedImage` status rather than a derived `ready` binding. QML
   refreshes dependent bindings only after the handlers for a status change
